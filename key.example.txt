@@ -1,0 +1,14 @@
+# LLM 研判配置模板（可选功能）
+# 用法：复制本文件为 key.txt，把下面一行替换为你的真实配置，然后在项目根目录运行：
+#   python scripts/02c_narrative.py
+#
+# 格式：单行三字段，英文逗号分隔，不要有空格
+#   base_url,model_name,api_key
+#
+# 示例（请替换成你自己的服务）：
+# https://your-base-url.com/v1,model-name,your-api-key
+#
+# 说明：
+#   - key.txt 已被 .gitignore 排除，不会被提交
+#   - 不配置 key.txt 也能走完整流程，只是跳过中文研判这一步
+#   - 任何情况下都不要把真实 key 提交到仓库
