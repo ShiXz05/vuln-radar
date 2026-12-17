@@ -11,7 +11,7 @@
 数据源与降级策略：
     KEV  全量 JSON，一次下载，按日期缓存
     EPSS 批量 100 个 CVE 一次，按日期缓存
-    CVSS 优先 Red Hat 原始数据（已有 500 条）；
+    CVSS 优先 Red Hat 原始数据；
          设了 NVD_API_KEY 环境变量时，再对 TOP N 补拉 NVD 的 CVSS + 英文描述 + CPE
 
 用法：
@@ -38,7 +38,6 @@ NVD_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId={cve}"
 W_KEV, W_EPSS, W_CVSS, W_SITE = 30, 25, 25, 20
 TODAY = date.today().isoformat()
 
-FIELDS_ADV = ["site", "advisory_id", "package", "title", "published", "cve_count", "url"]
 FIELDS_REL = ["site", "advisory_id", "cve_id"]
 
 
@@ -54,7 +53,7 @@ def get_json(url, tries=3, timeout=40):
     return _get_json(url, tries=tries, timeout=timeout, delay=3, verbose=True)
 
 
-def cached_json(name, url, max_age_days=1):
+def cached_json(name, url):
     """按日期缓存原始响应，避免重复请求公共服务。"""
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, name)
@@ -138,21 +137,18 @@ def score_one(kev, epss_pct, cvss, site_count):
 
 
 def main():
-    adv = read_csv("advisories.csv", FIELDS_ADV)
     rel = read_csv("advisory_cve.csv", FIELDS_REL)
     if not rel:
         print("没有 clean 数据，请先运行 02_parse.py")
         return
 
-    # CVE -> 通告方 / 公告号 / 包名
-    by_cve = defaultdict(lambda: {"sites": [], "advisories": {}, "packages": []})
+    # CVE -> 通告方 / 公告号
+    by_cve = defaultdict(lambda: {"sites": [], "advisories": {}})
     for r in rel:
         d = by_cve[r["cve_id"]]
         if r["site"] not in d["sites"]:
             d["sites"].append(r["site"])
         d["advisories"][r["site"]] = r["advisory_id"]
-    for r in adv:
-        pass  # 公告主表信息已通过 rel 关联，这里不重复遍历
 
     cves = sorted(by_cve.keys())
     print("[1/4] CVE 池 %d 个，拉取 EPSS" % len(cves))

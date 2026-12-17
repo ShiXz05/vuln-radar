@@ -110,7 +110,7 @@ def vbar(items, width=440, height=170, color="#185FA5"):
         return ""
     max_val = max(v for _, v in items) or 1
     slot = width / n
-    bar_w = min(bar_w := slot * 0.6, 56)
+    bar_w = min(slot * 0.6, 56)
     base = height - 26
     out = ['<svg viewBox="0 0 %d %d" xmlns="http://www.w3.org/2000/svg">' % (width, height)]
     out.append('<line x1="0" y1="%d" x2="%d" y2="%d" stroke="#D6D2C7" stroke-width="1"/>' % (base, width, base))
@@ -175,11 +175,12 @@ def main():
         cve_map[r["cve_id"]].setdefault(r["site"], r["advisory_id"])
 
     fetched_at = ""
-    for key in os.listdir(RAW):
-        p = os.path.join(RAW, key, "list.json")
-        if os.path.exists(p):
-            fetched_at = time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(p)))
-            break
+    if os.path.isdir(RAW):
+        idx_files = [os.path.join(RAW, k, "list.json") for k in os.listdir(RAW)
+                     if os.path.exists(os.path.join(RAW, k, "list.json"))]
+        if idx_files:
+            newest = max(idx_files, key=os.path.getmtime)
+            fetched_at = time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(newest)))
 
     multi = sum(1 for v in cve_map.values() if len(v) >= 2)
     h = ['<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">',

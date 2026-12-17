@@ -13,20 +13,16 @@
 import json
 import os
 import re
-import ssl
 import sys
 import time
 import urllib.request
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW = os.path.join(ROOT, "data", "raw")
+from common import CTX, RAW
+
 FORCE = "--force" in sys.argv
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-CTX = ssl.create_default_context()
-CTX.check_hostname = False
-CTX.verify_mode = ssl.CERT_NONE
 
 DSA_RE = re.compile(
     r"\[(\d{2} \w{3} \d{4})\]</tt>\s*<strong>\s*<a[^>]*tracker/(DSA-\d+-\d+)[^>]*>"

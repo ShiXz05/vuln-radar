@@ -84,7 +84,7 @@ def nvd_monthly(months, api_key):
     return out
 
 
-def kev_monthly(months, cache_path):
+def kev_monthly(months):
     """KEV 目录按 dateAdded 统计每月新增。"""
     os.makedirs(CACHE_DIR, exist_ok=True)
     path = os.path.join(CACHE_DIR, "kev.json")
@@ -161,7 +161,7 @@ def main():
     print("[1/2] NVD 月度 CVE 总量")
     nvd = nvd_monthly(month_range(MONTHS), api_key)
     print("[2/2] CISA KEV 每月新增在野利用")
-    kev = kev_monthly(months, None)
+    kev = kev_monthly(months)
 
     now = datetime.now()
     current_month = "%04d-%02d" % (now.year, now.month)

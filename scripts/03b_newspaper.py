@@ -412,6 +412,7 @@ def main():
 
     c = data["counts"]
     w = data["weights"]
+    site_count = len({k.split("|", 1)[0] for k in urlmap})
     h = ['<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">',
          '<title>漏洞情报日报 · 可拖拽排版</title><style>', CSS, '</style></head><body>',
          '<div class="stamp">已出版</div>',
@@ -419,11 +420,11 @@ def main():
     h.append('<div class="masthead">'
              '<div class="kicker">MULTI-SOURCE SECURITY INTELLIGENCE</div>'
              '<h1>漏洞情报日报</h1>'
-             '<div class="stats"><span>通告站点 <b>8</b></span><span>收录 CVE <b>%d</b></span>'
+             '<div class="stats"><span>通告站点 <b>%d</b></span><span>收录 CVE <b>%d</b></span>'
              '<span>在野利用 <b>%d</b></span><span>多站通告 <b>%d</b></span></div>'
              '<div class="meta"><span>第 1 期 · 生成于 %s</span>'
              '<span>危险分 = KEV %d + EPSS %d + CVSS %d + 站点 %d</span></div>'
-             '</div>' % (c["cves"], c["kev_hits"], c["multi_site"], data["generated"],
+             '</div>' % (site_count, c["cves"], c["kev_hits"], c["multi_site"], data["generated"],
                          w["kev"], w["epss"], w["cvss"], w["site"]))
 
     h.append('<div class="grid">')

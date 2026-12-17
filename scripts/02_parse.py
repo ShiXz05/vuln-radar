@@ -12,9 +12,7 @@ import re
 from datetime import datetime
 from html import unescape
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW = os.path.join(ROOT, "data", "raw")
-CLEAN = os.path.join(ROOT, "data", "clean")
+from common import CLEAN, RAW
 
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}")
 ROW_RE = re.compile(r"<tr><td><b>(.*?)</b></td><td>(.*?)</td></tr>", re.S)

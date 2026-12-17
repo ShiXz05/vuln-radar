@@ -13,6 +13,7 @@
     from crypto_util import load_key, encrypt_text, decrypt_text, encrypt_json, decrypt_json
 """
 
+import csv
 import json
 import os
 
@@ -25,7 +26,7 @@ SECURE = os.path.join(DATA, "secure")
 
 
 def gen_key(path=KEYFILE):
-    """生成密钥并写入文件（hex 文本），已存在则直接返回。"""
+    """生成密钥并写入文件（base64 文本），已存在则直接返回。"""
     if os.path.exists(path):
         return load_key(path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -106,7 +107,6 @@ def load_enriched():
 
 def load_advisories():
     """读 advisories：优先密文还原，不存在则读明文 CSV。"""
-    import csv
     enc_path = os.path.join(SECURE, "advisories.enc.json")
     if os.path.exists(enc_path):
         try:
