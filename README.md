@@ -1,10 +1,10 @@
 # vuln-radar
 
-> Multi-source security advisory aggregation and CVE risk prioritization with EPSS, KEV and CVSS scoring.
+> Security operations vulnerability prioritization powered by multi-source advisory aggregation, with EPSS, KEV and CVSS scoring.
 
-**多源安全公告聚合与漏洞危险度研判系统** —— 把分散在各厂商站点的安全公告按 CVE 对齐，并量化每个漏洞的处置优先级。
+**安全运维漏洞处置优先级研判系统** —— 把分散在各厂商站点的安全公告按 CVE 对齐，量化每个漏洞的危险分，帮助安全运维人员排定先修哪一个。
 
-同一个漏洞常被多家厂商分别发公告，分散在各站点的公告既难横向比较，也看不出它到底有多严重。本项目把 8 个安全公告站点的数据按 CVE 编号对齐，用"被几家同时通告"作为危险度信号之一，再结合 CISA KEV、FIRST EPSS、CVSS 三个公开数据源计算四维危险分，最后渲染成统计报告与可交互的"报纸版"页面。
+同一个漏洞常被多家厂商分别发公告，分散在各站点的公告既难横向比较，也看不出它到底有多严重。本项目把 8 个安全公告站点的数据按 CVE 编号对齐，用"被几家同时通告"作为危险度信号之一，再结合 CISA KEV、FIRST EPSS、CVSS 三个公开数据源计算四维危险分，最终输出一份面向安全运维的**漏洞处置优先级研判报告**（按危险分排序、标注优先处置项）与可交互的"报纸版"页面。
 
 ## 它能做什么
 
@@ -50,7 +50,7 @@ python scripts/02_parse.py       # 清洗
 python scripts/02b_enrich.py     # 富化 + 危险分（无需任何 key 即可跑通）
 
 # 3. 生成可视化
-python scripts/03_report.py      # 数据主报告 report.html
+python scripts/03_report.py      # 安全运维主报告 report.html
 python scripts/03b_newspaper.py  # 报纸版 newspaper.html
 ```
 
@@ -114,7 +114,7 @@ python scripts/02c_narrative.py
 │   ├── 02c_narrative.py    （可选）LLM 中文研判，读 key.txt
 │   ├── 02d_timeline.py     （可选）世界表：月度披露与在野利用趋势
 │   ├── 04_secure.py        Fernet 字段级加密 → data/secure/
-│   ├── 03_report.py        数据主报告 report.html
+│   ├── 03_report.py        安全运维主报告 report.html（按危险分排处置优先级）
 │   ├── 03b_newspaper.py    报纸版 newspaper.html
 │   ├── common.py           共享工具：路径 / HTTP / 转义 / CSV
 │   └── crypto_util.py      Fernet 封装 + 统一数据读取（密文优先）

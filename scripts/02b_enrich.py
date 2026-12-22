@@ -183,25 +183,39 @@ def main():
         prelim.append((score_one(c in kev, p, (rh_cvss.get(c) or {}).get("cvss"), len(d["sites"]))["total"], c))
     prelim.sort(reverse=True)
 
-    nvd_data = {}
+    # NVD 结果本地缓存：同一 CVE 的 CVSS/英文描述/CPE 不因重跑而丢失，
+    # 也避免重复请求 NVD API；新 CVE 仅在配置 key 时补拉。
+    nvd_cache_path = os.path.join(CACHE, "nvd_cache.json")
+    nvd_cache = {}
+    if os.path.exists(nvd_cache_path):
+        try:
+            nvd_cache = json.load(open(nvd_cache_path, encoding="utf-8"))
+        except Exception:
+            nvd_cache = {}
+    nvd_data = {c: nvd_cache[c] for c in cves if c in nvd_cache}
+    nvd_cached = len(nvd_data)
     api_key = os.environ.get("NVD_API_KEY", "").strip()
     top_n = int(os.environ.get("NVD_TOP_N", "300"))
     if api_key:
-        targets = [c for _, c in prelim[:top_n]]
-        print("[4/4] NVD key 已配置，补拉 TOP %d 个 CVE 的 CVSS/描述/CPE" % len(targets))
+        targets = [c for _, c in prelim[:top_n] if c not in nvd_data]
+        print("[4/4] NVD key 已配置，补拉 TOP %d 中缺失的 %d 个 CVE" % (top_n, len(targets)))
         for i, c in enumerate(targets, 1):
             try:
                 v = fetch_nvd(c, api_key)
                 if v:
                     nvd_data[c] = v
+                    nvd_cache[c] = v
             except Exception as e:
                 print("        ! NVD %s 失败: %s" % (c, str(e)[:50]))
             if i % 20 == 0:
                 print("        已处理 %d/%d" % (i, len(targets)))
             time.sleep(0.7)  # 有 key 50 次/30 秒，保守节流
-        print("      NVD 命中 %d 条" % len(nvd_data))
+        with open(nvd_cache_path, "w", encoding="utf-8") as f:
+            json.dump(nvd_cache, f, ensure_ascii=False, separators=(",", ":"))
+        print("      NVD 命中 %d 条（沿用缓存 %d 条，新拉 %d 条）"
+              % (len(nvd_data), nvd_cached, len(nvd_data) - nvd_cached))
     else:
-        print("[4/4] 未设 NVD_API_KEY，跳过 NVD；CVSS 用 Red Hat 数据，其余记 0 分")
+        print("[4/4] 未设 NVD_API_KEY，沿用本地 NVD 缓存 %d 条；其余 CVSS 用 Red Hat 数据" % len(nvd_data))
         print("      注册地址：https://nvd.nist.gov/developers/request-an-api-key")
 
     # 组装最终记录

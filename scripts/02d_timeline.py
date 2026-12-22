@@ -63,9 +63,11 @@ def nvd_monthly(months, api_key):
     headers = {"User-Agent": UA, "Accept": "application/json"}
     if api_key:
         headers["apiKey"] = api_key
+    current_key = datetime.now().strftime("%Y-%m")
     for y, m in months:
         key = "%04d-%02d" % (y, m)
-        if key in cache:
+        # 已结束月份结果固定可永久复用；当月数据未完整，每次重跑都刷新
+        if key in cache and key != current_key:
             out[key] = cache[key]
             continue
         last = calendar.monthrange(y, m)[1]

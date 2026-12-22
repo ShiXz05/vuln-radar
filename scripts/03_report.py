@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""03_report.py —— 数据主报告：统计图表 + 公告清单 + CVE×站点矩阵
+"""03_report.py —— 安全运维主报告：以四维危险分排定漏洞处置优先级
 
 与 03b_newspaper.py 的分工：
-    本文件 = 数据展示主报告，直观呈现数据规模、危险分布、多站交叉（统计图为核心）
+    本文件 = 面向安全运维的主报告，按危险分给出处置优先级，并呈现统计图、公告清单与 CVE×站点矩阵
     03b     = 互动增强层，报纸式拖拽排版 + 出版
 
 读 data/clean/ 的两张 CSV 与 cve_enriched.json，输出单文件 report.html。
@@ -184,9 +184,10 @@ def main():
 
     multi = sum(1 for v in cve_map.values() if len(v) >= 2)
     h = ['<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">',
-         '<title>漏洞情报 · 安全公告聚合</title><style>', CSS, '</style></head><body><div class="wrap">']
-    h.append('<h1>漏洞情报 · 安全公告聚合</h1>')
-    h.append('<div class="sub">采集时间 %s ｜ 数据源 %d 个站点 ｜ 定位：数据主报告（报纸版见 newspaper.html）</div>'
+         '<title>安全运维 · 漏洞处置优先级研判报告</title><style>', CSS, '</style></head><body><div class="wrap">']
+    h.append('<h1>安全运维 · 漏洞处置优先级研判报告</h1>')
+    h.append('<div class="sub">采集时间 %s ｜ 数据源 %d 个站点 ｜ '
+             '面向安全运维：用四维危险分排定漏洞处置优先级（报纸版见 newspaper.html）</div>'
              % (fetched_at, len(sites)))
 
     h.append('<div class="cards">')
@@ -323,8 +324,11 @@ def main():
     h.append('</table></div>')
     h.append('<p class="hint">共 %d 条公告</p>' % len(adv))
 
-    # CVE × 站点矩阵
+    # CVE × 站点矩阵：有危险分时按危险分从高到低排，直接对应运维处置顺序
     h.append('<h2>CVE × 通告方</h2>')
+    if enriched:
+        h.append('<p class="hint">按危险分从高到低排序：越靠前越应优先处置；'
+                 '红色标签为危险分 ≥ 60 的高优先级条目。</p>')
     h.append('<div class="tools"><input type="text" id="q" placeholder="搜索 CVE 编号 / 公告号">'
              '<label><input type="checkbox" id="onlyMulti"> 只看多站通告</label>'
              '<span class="hint" id="shown"></span></div>')
@@ -336,7 +340,11 @@ def main():
     h.append('<th style="width:90px">通告站点数</th></tr>')
 
     score_map = {r["cve_id"]: r["score"]["total"] for r in enriched["cves"]} if enriched else {}
-    for cve in sorted(cve_map, key=lambda c: (-len(cve_map[c]), c)):
+    if enriched:
+        ordered = sorted(cve_map, key=lambda c: (-(score_map.get(c) or 0), -len(cve_map[c]), c))
+    else:
+        ordered = sorted(cve_map, key=lambda c: (-len(cve_map[c]), c))
+    for cve in ordered:
         by_site = cve_map[cve]
         n = len(by_site)
         h.append('<tr%s data-multi="%d" data-cve="%s">'
@@ -356,10 +364,9 @@ def main():
         h.append('<td>%s</td></tr>' % mark)
     h.append('</table></div>')
 
-    h.append('<div class="note"><b>数据主报告 vs 报纸版：</b>本页是数据展示主报告，'
-             '用统计图直观呈现采集规模、危险分布与多站交叉；'
-             '<a href="newspaper.html">newspaper.html</a> 是互动增强层，'
-             '可拖拽 CVE 卡片排版并出版。<br><br>'
+    h.append('<div class="note"><b>运维怎么看这份报告：</b>先用危险分从高到低排定处置优先级，'
+             '再结合“危险分 TOP 15”“CVE × 通告方”里的在野利用、EPSS 与多站通告信号决定先修哪一个；'
+             '<a href="newspaper.html">newspaper.html</a> 是配套的互动报纸版，可拖拽 CVE 卡片排版并出版。<br><br>'
              '<b>危险分口径：</b>KEV 在野利用 30 + EPSS 百分位 25 + CVSS 25 + 多家提及 20，'
              '四维线性相加不混乘。KEV 是事实信号，EPSS 是预测，两者独立呈现。<br><br>'
              '<b>数据源：</b>EPSS 来自 FIRST，KEV 来自 CISA，CVSS 来自 NVD / Red Hat，'
